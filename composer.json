@@ -4,7 +4,7 @@
   "type": "magento2-module",
   "require": {
     "hyva-themes/magento2-compat-module-fallback": "^1.0",
-    "sequra/magento2-core": "^3.0"
+    "sequra/magento2-core": "^3.3"
   },
   "suggest": {
     "hyva-themes/magento2-hyva-checkout": "Activates the Hyva_SequraCoreCheckout module for Hyvä Checkout payment integration (>= 1.1.13); run bin/magento setup:upgrade after installing it"

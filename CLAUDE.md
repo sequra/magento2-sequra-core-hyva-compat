@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `Hyva_SequraCore` (composer name `hyva-themes/magento2-sequra-core`) is a Hyvä **compatibility module** for the `Sequra_Core` Magento 2 payment module. The default `Sequra_Core` frontend is built with Knockout/RequireJS/jQuery, which Hyvä themes do not load. This module re-implements that frontend with **Alpine.js** (widgets) and **Magewire** (checkout), while reusing `Sequra_Core`'s PHP block and API classes unchanged.
 
-It contains no application logic of its own beyond presentation — all business logic comes from `sequra/magento2-core` (`^3.0`), which is the source of truth for block classes, the AdminAPI/CheckoutAPI facades, and widget data.
+It contains no application logic of its own beyond presentation — all business logic comes from `sequra/magento2-core` (`^3.3`), which is the source of truth for block classes, the AdminAPI/CheckoutAPI facades, and widget data.
 
 ## How the compatibility mechanism works
 
