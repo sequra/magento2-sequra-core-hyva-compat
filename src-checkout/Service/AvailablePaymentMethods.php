@@ -7,9 +7,10 @@ namespace Hyva\SequraCoreCheckout\Service;
 use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Quote\Model\Quote;
 use Psr\Log\LoggerInterface;
-use SeQura\Core\BusinessLogic\AdminAPI\AdminAPI;
 use SeQura\Core\BusinessLogic\CheckoutAPI\CheckoutAPI;
+use SeQura\Core\BusinessLogic\CheckoutAPI\Solicitation\Requests\SolicitationRequest;
 use Sequra\Core\Model\Api\Builders\CreateOrderRequestBuilderFactory;
+use Sequra\Core\Services\BusinessLogic\ProductService;
 
 /**
  * Asks SeQura which products it offers for a cart and remembers the answer in the checkout
@@ -25,15 +26,18 @@ class AvailablePaymentMethods
     private CheckoutSession $checkoutSession;
     private CreateOrderRequestBuilderFactory $createOrderRequestBuilderFactory;
     private LoggerInterface $logger;
+    private ProductService $productService;
 
     public function __construct(
         CheckoutSession $checkoutSession,
         CreateOrderRequestBuilderFactory $createOrderRequestBuilderFactory,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        ProductService $productService
     ) {
         $this->checkoutSession = $checkoutSession;
         $this->createOrderRequestBuilderFactory = $createOrderRequestBuilderFactory;
         $this->logger = $logger;
+        $this->productService = $productService;
     }
 
     /**
@@ -92,28 +96,17 @@ class AvailablePaymentMethods
 
             $storeId = (string) $quote->getStore()->getId();
 
-            $generalSettings = AdminAPI::get()->generalSettings($storeId)->getGeneralSettings();
-            if (!$generalSettings->isSuccessful()) {
-                $this->logger->warning('SeQura checkout: general settings response unsuccessful', [
-                    'storeId' => $storeId,
-                    'response' => $generalSettings->toArray(),
-                ]);
-                return null;
-            }
-
             $builder = $this->createOrderRequestBuilderFactory->create([
-                'cartId' => $quote->getId(),
+                'cartId' => (string) $quote->getId(),
                 'storeId' => $storeId,
             ]);
 
-            if (!$builder->isAllowedFor($generalSettings)) {
-                $this->logger->info('SeQura checkout: cart not allowed (merchant per country, IP or exclusions)', [
-                    'storeId' => $storeId,
-                ]);
-                return [];
-            }
+            // Since magento2-core 3.3.0, solicitFor() runs the country, IP and product
+            // exclusion checks that CreateOrderRequestBuilder::isAllowedFor() used to do.
+            // It returns no payment methods when the cart isn't eligible.
+            $request = new SolicitationRequest($builder, $this->getCartProductIds($quote));
 
-            $response = CheckoutAPI::get()->solicitation($storeId)->solicitFor($builder);
+            $response = CheckoutAPI::get()->solicitation($storeId)->solicitFor($request);
             if (!$response->isSuccessful()) {
                 $this->logger->warning('SeQura checkout: solicitation unsuccessful', [
                     'storeId' => $storeId,
@@ -127,6 +120,28 @@ class AvailablePaymentMethods
             $this->logger->error('Failed to load SeQura payment methods: ' . $e->getMessage(), ['exception' => $e]);
             return null;
         }
+    }
+
+    /**
+     * Product IDs of the cart, as magento2-core's own checkout sends them, so that
+     * the product exclusions configured in seQura are applied.
+     *
+     * @return string[]
+     */
+    private function getCartProductIds(Quote $quote): array
+    {
+        $productIds = [];
+        foreach ($quote->getAllItems() as $item) {
+            $productId = (string) $item->getProductId();
+            if ($productId !== '' && $productId !== '0') {
+                $productIds[$productId] = $productId;
+            }
+        }
+
+        $productIds = array_values($productIds);
+        $this->productService->preloadProducts($productIds);
+
+        return $productIds;
     }
 
     /**
