@@ -39,7 +39,8 @@ SeQura API access goes through `AdminAPI::get()` and `CheckoutAPI::get()` static
 
 ## Conventions
 
-- **CSP**: every inline `<script>` template registers itself via `$hyvaCsp->registerInlineScript()` (the `HyvaCsp` view model) so Hyvä's Content-Security-Policy allows it. Preserve this guard when adding inline scripts.
+- **CSP**: every inline `<script>` template registers itself via `$hyvaCsp->registerInlineScript()` (the `HyvaCsp` view model) so Hyvä's Content-Security-Policy allows it. The call must come **right after the closing `</script>` tag**: it registers the script rendered just before it, so calling it earlier leaves the script without a nonce and strict CSP blocks it. Preserve this guard when adding inline scripts.
+- **Alpine CSP build**: `x-data` takes only the registered component name (`x-data="sequraInitConfig"`). No `x-init="init()"`: the CSP build can't evaluate it, and Alpine already calls the component's `init()` on its own.
 - **Escaping**: use `$escaper->escapeHtml*` in checkout templates and `$block->escapeQuote(...)` in widget templates; JSON is emitted with `JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR`.
 - **Namespace**: PHP is `Hyva\SequraCore\` (PSR-4 → `src/`) for the base module and `Hyva\SequraCoreCheckout\` (PSR-4 → `src-checkout/`) for the checkout module; the Magento module names are `Hyva_SequraCore` and `Hyva_SequraCoreCheckout`.
 - **Tailwind**: each module ships its own `view/frontend/tailwind/tailwind.config.js` scanning its templates — a template added to one module is not purged-scanned by the other's config.

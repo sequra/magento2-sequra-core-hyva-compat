@@ -6,10 +6,6 @@ $widgetData = $block->getWidgetInitializeData();
 ?>
 
 <?php if (!empty($widgetData)): ?>
-    <?php if (isset($hyvaCsp) && $hyvaCsp instanceof \Hyva\Theme\ViewModel\HyvaCsp) {
-        $hyvaCsp->registerInlineScript();
-    } ?>
-
     <style>
         .sequra-educational-popup {
             color: #009C5C;
@@ -17,7 +13,7 @@ $widgetData = $block->getWidgetInitializeData();
         }
     </style>
 
-    <div x-data="sequraInitConfig" x-init="init()"></div>
+    <div x-data="sequraInitConfig"></div>
 
     <script>
         function sequraInitConfig() {
@@ -431,5 +427,8 @@ $widgetData = $block->getWidgetInitializeData();
             Alpine.data('sequraInitConfig', sequraInitConfig);
         }, {once: true});
     </script>
+    <?php if (isset($hyvaCsp) && $hyvaCsp instanceof \Hyva\Theme\ViewModel\HyvaCsp) {
+        $hyvaCsp->registerInlineScript();
+    } ?>
 
 <?php endif; ?>

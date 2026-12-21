@@ -5,11 +5,7 @@
 $availableWidgets = $block->getAvailableWidgets();
 ?>
 
-<?php if (isset($hyvaCsp) && $hyvaCsp instanceof \Hyva\Theme\ViewModel\HyvaCsp) {
-    $hyvaCsp->registerInlineScript();
-} ?>
-
-<div x-data="prepareSequraWidgets" x-init="init()"></div>
+<div x-data="prepareSequraWidgets"></div>
 
 <script>
     function prepareSequraWidgets() {
@@ -44,3 +40,6 @@ $availableWidgets = $block->getAvailableWidgets();
         Alpine.data('prepareSequraWidgets', prepareSequraWidgets);
     }, {once: true});
 </script>
+<?php if (isset($hyvaCsp) && $hyvaCsp instanceof \Hyva\Theme\ViewModel\HyvaCsp) {
+    $hyvaCsp->registerInlineScript();
+} ?>
