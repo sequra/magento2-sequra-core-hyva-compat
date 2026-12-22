@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Outside the Magewire components on purpose: the script must run once per
+             page and keep running while Hyvä Checkout re-renders the payment step. -->
+        <referenceContainer name="before.body.end">
+            <block name="sequra.checkout.educational-popup"
+                   template="Hyva_SequraCoreCheckout::checkout/educational-popup.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

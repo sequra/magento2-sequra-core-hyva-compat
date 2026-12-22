@@ -1,0 +1,58 @@
+<?php
+/**
+ * Activates the "+ info" links of the SeQura payment method in Hyvä Checkout.
+ *
+ * The SeQura SDK only binds the educational popup to the .sequra-educational-popup
+ * elements that exist when Sequra.refreshComponents() runs. Hyvä Checkout renders the
+ * payment step with Magewire after the page has loaded, and renders it again with new
+ * elements every time the shopper comes back to it, so this calls refreshComponents()
+ * once each time new links appear. No Alpine here: see the CSP notes in CLAUDE.md.
+ *
+ * @var \Hyva\Theme\ViewModel\HyvaCsp|null $hyvaCsp
+ */
+?>
+<script>
+    (() => {
+        const selector = '.sequra-payment-methods .sequra-educational-popup';
+        const readyFlag = 'sequraPopupReady';
+        const maxSdkRetries = 20;
+        let scheduled = false;
+        let sdkRetries = 0;
+
+        const activatePendingLinks = () => {
+            scheduled = false;
+
+            const pending = Array.from(document.querySelectorAll(selector))
+                .filter((link) => !link.dataset[readyFlag]);
+            if (!pending.length) {
+                return;
+            }
+
+            // widget_initializer.phtml loads the SDK; wait for its bootstrap if it isn't there yet.
+            if (!window.Sequra || typeof window.Sequra.onLoad !== 'function') {
+                if (sdkRetries++ < maxSdkRetries) {
+                    setTimeout(schedule, 300);
+                }
+                return;
+            }
+
+            pending.forEach((link) => {
+                link.dataset[readyFlag] = '1';
+            });
+            window.Sequra.onLoad(() => window.Sequra.refreshComponents());
+        };
+
+        const schedule = () => {
+            if (!scheduled) {
+                scheduled = true;
+                requestAnimationFrame(activatePendingLinks);
+            }
+        };
+
+        new MutationObserver(schedule).observe(document.body, {childList: true, subtree: true});
+        schedule();
+    })();
+</script>
+<?php if (isset($hyvaCsp) && $hyvaCsp instanceof \Hyva\Theme\ViewModel\HyvaCsp) {
+    $hyvaCsp->registerInlineScript();
+} ?>
