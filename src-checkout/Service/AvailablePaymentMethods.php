@@ -101,9 +101,6 @@ class AvailablePaymentMethods
                 'storeId' => $storeId,
             ]);
 
-            // Since magento2-core 3.3.0, solicitFor() runs the country, IP and product
-            // exclusion checks that CreateOrderRequestBuilder::isAllowedFor() used to do.
-            // It returns no payment methods when the cart isn't eligible.
             $request = new SolicitationRequest($builder, $this->getCartProductIds($quote));
 
             $response = CheckoutAPI::get()->solicitation($storeId)->solicitFor($request);
@@ -129,9 +126,6 @@ class AvailablePaymentMethods
     }
 
     /**
-     * Product IDs of the cart, as magento2-core's own checkout sends them, so that
-     * the product exclusions configured in seQura are applied.
-     *
      * @return string[]
      */
     private function getCartProductIds(Quote $quote): array
