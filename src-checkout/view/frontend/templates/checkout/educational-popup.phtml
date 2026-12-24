@@ -1,0 +1,47 @@
+<?php
+/**
+ * @var \Hyva\Theme\ViewModel\HyvaCsp|null $hyvaCsp
+ */
+?>
+<script>
+    (() => {
+        const selector = '.sequra-payment-methods .sequra-educational-popup';
+        const activatedLinks = new WeakSet();
+        let sdkReady = false;
+        let scheduled = false;
+
+        const activateNewLinks = () => {
+            scheduled = false;
+
+            const links = Array.from(document.querySelectorAll(selector));
+            if (!sdkReady || links.every((link) => activatedLinks.has(link))) {
+                return;
+            }
+
+            links.forEach((link) => {
+                if (activatedLinks.has(link)) {
+                    link.dataset.loaded = '1';
+                }
+                activatedLinks.add(link);
+            });
+            window.Sequra.refreshComponents();
+        };
+
+        const schedule = () => {
+            if (!scheduled) {
+                scheduled = true;
+                requestAnimationFrame(activateNewLinks);
+            }
+        };
+
+        window.SequraOnLoad = window.SequraOnLoad || [];
+        window.SequraOnLoad.push(() => {
+            sdkReady = true;
+            activateNewLinks();
+        });
+        new MutationObserver(schedule).observe(document.body, {childList: true, subtree: true});
+    })();
+</script>
+<?php if (isset($hyvaCsp) && $hyvaCsp instanceof \Hyva\Theme\ViewModel\HyvaCsp) {
+    $hyvaCsp->registerInlineScript();
+} ?>
