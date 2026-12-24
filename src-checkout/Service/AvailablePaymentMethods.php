@@ -115,6 +115,12 @@ class AvailablePaymentMethods
                 return null;
             }
 
+            if ($response->getSolicitedOrder() === null) {
+                $this->logger->info('SeQura checkout: cart not eligible (country, IP or exclusions)', [
+                    'storeId' => $storeId,
+                ]);
+            }
+
             return array_values($response->toArray()['availablePaymentMethods'] ?? []);
         } catch (\Exception $e) {
             $this->logger->error('Failed to load SeQura payment methods: ' . $e->getMessage(), ['exception' => $e]);
