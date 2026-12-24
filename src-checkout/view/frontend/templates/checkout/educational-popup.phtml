@@ -29,7 +29,8 @@
             }
 
             // widget_initializer.phtml loads the SDK; wait for its bootstrap if it isn't there yet.
-            if (!window.Sequra || typeof window.Sequra.onLoad !== 'function') {
+            if (!window.Sequra || (typeof window.Sequra.refreshComponents !== 'function' &&
+                typeof window.Sequra.onLoad !== 'function')) {
                 if (sdkRetries++ < maxSdkRetries) {
                     setTimeout(schedule, 300);
                 }
@@ -39,7 +40,11 @@
             pending.forEach((link) => {
                 link.dataset[readyFlag] = '1';
             });
-            window.Sequra.onLoad(() => window.Sequra.refreshComponents());
+            if (typeof window.Sequra.refreshComponents === 'function') {
+                window.Sequra.refreshComponents();
+            } else {
+                window.Sequra.onLoad(() => window.Sequra.refreshComponents());
+            }
         };
 
         const schedule = () => {
